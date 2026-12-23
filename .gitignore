@@ -1,0 +1,6 @@
+outputs/
+*.sqlite
+ksolar_data/
+public/ksolar_config.php
+__pycache__/
+.env

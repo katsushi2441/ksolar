@@ -1,0 +1,10 @@
+<?php
+/** Kurage 太陽光見守り台帳 の設定。このファイルを ksolar_config.php という名前で、ksolar.php と同じ場所に置く。 */
+define('KSL_ORG_NAME', '株式会社サンプル電設');          // 画面と点検報告書に出す会社の名前
+define('KSL_ORG_TEL', '');                               // 点検報告書に出す電話番号
+define('KSL_PASS', 'ここを長い合言葉に変える');           // 入る合言葉（空のままでは入れない）
+
+// AI（MCP）の窓口。空なら窓口は閉じている（docs/02_ai_mcp.md）
+define('KSL_API_TOKEN', '');
+// 点検の写真の大きさの上限（MB）。サーバーの upload_max_filesize もあわせて確かめる
+define('KSL_PHOTO_MAX_MB', 8);
