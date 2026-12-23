@@ -555,9 +555,10 @@ function ksl_insp_due_row(array $x): string
 function ksl_page_settings(): void
 {
     $msg = '';
-    if (ksl_post() && ksl_csrf_ok()) { foreach (array('insp' => 400, 'warr' => 800, 'fit' => 2000, 'drop' => 100) as $k => $mx) { $n = (int)($_POST['soon_' . $k] ?? 0); if ($n > 0 && $n < $mx) ksl_set('soon_' . $k, (string)$n); } $msg = '保存しました。'; }
+    $err = '';
+    if (ksl_post() && ksl_csrf_ok()) { $bad = array(); foreach (array('insp' => 400, 'warr' => 800, 'fit' => 2000, 'drop' => 100) as $k => $mx) { $n = (int)($_POST['soon_' . $k] ?? 0); if ($n > 0 && $n < $mx) ksl_set('soon_' . $k, (string)$n); else $bad[] = '1〜' . ($mx - 1) . ' の範囲にない値（' . h((string)($_POST['soon_' . $k] ?? '')) . '）'; } $msg = $bad ? '' : '保存しました。'; if ($bad) $err = '保存しなかった値があります：' . implode('・', $bad) . '。ほかの値は保存しました。'; }
     ksl_head('設定｜' . KSL_NAME); ksl_top('');
-    echo '<div class="card" style="max-width:720px"><h1>設定</h1>' . ksl_msgs($msg, '') . '<form method="post">' . ksl_csrf()
+    echo '<div class="card" style="max-width:720px"><h1>設定</h1>' . ksl_msgs($msg, $err) . '<form method="post">' . ksl_csrf()
        . '<label class="f">点検の予定が「近い」とみる日数</label><input type="text" name="soon_insp" value="' . ksl_soon('insp') . '" inputmode="numeric"><p class="mut">初めは30日です。お客様に日取りを伺う時間を見て決めてください。</p>'
        . '<label class="f">発電の落ち込みとみる割合（前年同月より何％以上少ないか）</label><input type="text" name="soon_drop" value="' . ksl_soon('drop') . '" inputmode="numeric"><p class="mut">初めは20％です。天気の年ごとの違いで動くので、会社の経験で決めてください（法令の値ではありません）。</p>'
        . '<label class="f">保証の終わりが「近い」とみる日数</label><input type="text" name="soon_warr" value="' . ksl_soon('warr') . '" inputmode="numeric"><p class="mut">初めは90日です。保証のうちに点検して、直すものを見つけるための日数です。</p>'
@@ -924,7 +925,8 @@ function ksl_page_insp_edit(int $id): void
             if ($i) ksl_update('inspections', $id, $v); else $id = ksl_insert('inspections', $v + array('system_id' => $sid));
             $e = ksl_save_photos('insp', $id, $_FILES['photo'] ?? array(), (array)($_POST['caption'] ?? array()));
             // 点検を記録して次の予定の日を入れたら、その日の予定を1件作る（同じ日の予定がまだ無いとき）
-            if ($v['done_on'] !== '' && $v['next_on'] !== '' && !ksl_one("SELECT id FROM inspections WHERE system_id = ? AND planned_on = ? AND done_on = ''", array($sid, $v['next_on']))) ksl_insert('inspections', array('system_id' => $sid, 'kind' => 'teiki', 'planned_on' => $v['next_on']));
+            $isdraft = $i && $i['status'] === 'draft' && empty($_POST['confirm_draft']);
+            if (!$isdraft && $v['done_on'] !== '' && $v['next_on'] !== '' && !ksl_one("SELECT id FROM inspections WHERE system_id = ? AND planned_on = ? AND done_on = ''", array($sid, $v['next_on']))) ksl_insert('inspections', array('system_id' => $sid, 'kind' => 'teiki', 'planned_on' => $v['next_on']));
             if ($e === '' && empty($_POST['stay'])) { ksl_go(ksl_u('system', array('id' => $sid))); return; }
             $i = ksl_get('inspections', $id); $msg = '保存しました。'; $err = $e;
         }

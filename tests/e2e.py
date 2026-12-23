@@ -215,10 +215,23 @@ with sync_playwright() as p:
     r = page.goto(URL + "?p=print&f=report&id=" + re.search(r"id=(\d+)", page.url).group(1))
     check("下書きは報告書にできない", r.status, 404)
     page.go_back()
+    dpage = page.url
+    page.fill("#f_done_on", "2026-12-20"); page.fill("#f_next_on", "2027-03-03")
+    save("下書きのまま保存")
+    page.goto(URL + "?p=inspections&st=plan")
+    check("下書きのまま保存しても次の予定を作らない", "2027-03-03" in body(), False)
+    page.goto(dpage)
     page.fill("#f_done_on", "2026-12-20"); page.select_option("#f_result", "done_repair"); page.fill("#f_actions", "パワコンのエラーを解除して再起動（e2e）")
     save("確かめて記録にする")
     page.goto(URL + "?p=inspections&st=draft")
     check("下書きが残っていない（一覧の表に出ない）", page.locator("table").count() == 0 or "見本 花子 様（見本）" not in page.locator("table").first.inner_text(), True)
+
+    page.goto(URL + "?p=inspections&st=plan")
+    check("確かめて記録にしたら次の予定を作る", "2027-03-03" in body(), True)
+    page.goto(URL + "?p=settings")
+    page.fill("input[name=soon_drop]", "150"); save("保存")
+    check("範囲の外の設定は知らせる", "保存しなかった値があります" in body(), True)
+    page.fill("input[name=soon_drop]", "20"); save("保存")
 
     print("■ 期限の一覧")
     page.click("nav.tabs >> text=期限の一覧")
