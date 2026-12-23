@@ -9,7 +9,7 @@
 届出の作成と提出、発電の遠隔監視の機器との接続はしません（記録の台帳に徹します）。
 
 - MIT License / 株式会社エクスブリッジ
-- 導入版（kappstore）: （出品後に記入）
+- 導入版（kappstore）: https://kappstore.exbridge.jp/app.php?id=51f488425be3698a
 - デモ: https://proto.exbridge.jp/ksolar/ （架空の電気工事会社。訪問した人ごとに別のデータベースで、2日で消えます）
 - 置き方: [docs/01_setup.md](docs/01_setup.md)
 - AI（Claude などから読む MCP）: [docs/02_ai_mcp.md](docs/02_ai_mcp.md)
